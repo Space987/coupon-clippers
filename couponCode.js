@@ -26,6 +26,7 @@ function detectPlatform() {
   const src  = (document.documentElement.innerHTML || '').slice(0, 80000); // first ~80k chars is enough
   const href = window.location.href;
 
+  if (/boohoo|nastygal/i.test(href) || /boohoo/i.test(src)) return 'boohoo';
   if (/demandware|dwfrm_cart/i.test(src) || /demandware/i.test(href)) return 'sfcc';
   if (/Shopify\.|cdn\.shopify\.com|shopify-section|Shopify\.theme/i.test(src)) return 'shopify';
   if (/woocommerce|\/wc-ajax=|wp-content\/plugins\/woo/i.test(src)) return 'woocommerce';
@@ -40,6 +41,14 @@ function detectPlatform() {
 //    (when the platform supports it), and phrase lists.
 // ─────────────────────────────────────────────────────────────
 const PLATFORMS = {
+  boohoo: {
+    label: 'Boohoo / BoohooMan',
+    inputSelectors:   ['[data-test-id="promo-code-input"]', 'input[name="code"]'],
+    buttonSelectors:  ['[data-test-id="apply-promo-code-button"]', 'button[value="addDiscountCode"]'],
+    ajaxEndpoint:     null,
+    successPhrases:   ['applied', 'discount', 'success', '-$'],
+    failPhrases:      ['invalid', 'expired', 'not recognised', 'enter a valid code'],
+  },
   sfcc: {
     label: 'Salesforce Commerce Cloud',
     inputSelectors:   ['input[name="dwfrm_cart_couponCode"]', 'input[id*="couponCode"]'],
@@ -110,12 +119,15 @@ const UNIVERSAL_INPUT_SELECTORS = [
   'input[placeholder*="discount" i]',
   'input[placeholder*="voucher" i]',
   'input[placeholder*="gift card" i]',
+  'input[placeholder*="enter code" i]',
   'input[name*="coupon" i]',
   'input[name*="promo" i]',
   'input[name*="discount" i]',
+  'input[name="code" i]',
   'input[id*="coupon" i]',
   'input[id*="promo" i]',
   'input[id*="discount" i]',
+  'input[aria-label*="code" i]'
 ];
 const UNIVERSAL_BUTTON_SELECTORS = [
   '[aria-label*="apply discount" i]',
@@ -124,6 +136,8 @@ const UNIVERSAL_BUTTON_SELECTORS = [
   'button[class*="coupon" i]',
   'button[data-testid*="coupon" i]',
   'button[data-testid*="discount" i]',
+  'button[type="submit"][name*="discount" i]',
+  'button[type="submit"][value*="discount" i]'
 ];
 const UNIVERSAL_SUCCESS_PHRASES = [
   'discount applied','coupon applied','promo applied','code applied',
